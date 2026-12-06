@@ -131,3 +131,14 @@ html,body{background:#000!important;background-image:none!important}
 @media(max-height:620px) and (min-width:781px){.rail .brand,.rail-link,.rail-external{height:clamp(24px,calc((100dvh - 116px) / 10),37px)}.rail.glass-panel{gap:4px;padding:5px}.rail-links,.rail-bottom{gap:2px}.rail-bottom{padding-top:4px}.rail .brand-mark{width:30px;height:30px}.rail-link svg,.rail-external svg{width:18px;height:18px}}
 @media(max-width:780px){.shell{display:block}.rail.glass-panel{position:sticky;top:8px;width:100%;min-width:0;max-width:none;height:auto;border-radius:18px;background:rgba(8,18,24,.95);padding:6px 4px;gap:0}.rail-link{width:clamp(35px,11vw,44px);min-width:0;height:44px}.rail-link[aria-current=true]::before{left:12px}.rail .brand,.rail-bottom{display:none}}
 @supports not (backdrop-filter:blur(1px)){.glass-panel,.about-text,.fact,.rail.glass-panel{background:#0d1b24}}
+
+/* Cosmic Vortex: preserve the black base, let the energy show through the glass. */
+html,body{background:#000!important;background-image:none!important}
+#canvas-container{opacity:.83;isolation:isolate}
+:root{--accent:#a9e7ff;--line:rgba(131,213,255,.24);--glass:linear-gradient(140deg,rgba(126,210,255,.12),rgba(7,23,44,.25) 48%,rgba(0,7,15,.32))}
+.glass-panel,.about-text,.fact{background:var(--glass);backdrop-filter:blur(9px) saturate(145%);-webkit-backdrop-filter:blur(9px) saturate(145%);box-shadow:inset 0 1px 0 rgba(200,240,255,.18),0 12px 36px #0007}
+.featured-project{background:linear-gradient(140deg,#64c7ff24,#07142755);border-color:#9de5ff48}
+.rail.glass-panel{background:linear-gradient(165deg,#123b5266,#03090fbb 70%,#12344755);border-color:#a9e7ff42}
+.rail-tooltip{background:#081722;border-color:#a9e7ff66}
+@media(max-width:780px){#canvas-container{opacity:.70}.rail.glass-panel{background:rgba(8,18,24,.95)}}
+@supports not (backdrop-filter:blur(1px)){.glass-panel,.about-text,.fact,.rail.glass-panel{background:#0a1a26ed}}
