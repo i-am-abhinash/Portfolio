@@ -6,81 +6,79 @@ function active(){let id='home',best=-Infinity;for(const l of links){const secti
 window.addEventListener('scroll',active,{passive:true});active();
 const filters=document.querySelectorAll('[data-filter]'),projects=document.querySelectorAll('[data-category]');
 filters.forEach(button=>button.addEventListener('click',()=>{const category=button.dataset.filter;filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;projects.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;if(!card.hidden)count++});const list=document.querySelector('.secondary-projects-grid');if(list)list.hidden=![...list.querySelectorAll('[data-category]')].some(c=>!c.hidden);const status=document.getElementById('project-count');if(status)status.textContent=count+' projects displayed'}));
-/* Reference artwork: animated elliptical texture in Canvas 2D.
-   The original photograph remains beneath the moving, softly masked disk. */
+/* Seamless reference motion: inverse-map pixels inside the disk.
+   Never rotate the rectangular image or sample beyond its original bounds. */
 const image=document.querySelector('.cosmic-image');
 const surface=document.querySelector('.cosmic-sparks');
 if(image&&surface){
  const ctx=surface.getContext('2d',{alpha:true});
  if(ctx){
-  const texture=document.createElement('canvas'),mask=document.createElement('canvas');
-  const tx=texture.getContext('2d'),mx=mask.getContext('2d');
-  let iw=0,ih=0,cx=0,cy=0,frame=0,last=0,elapsed=0,ready=false;
-  let w=1,h=1,scale=1,ox=0,oy=0;
-  const tilt=-.275,flatten=.39;
-  function prepare(){
-   if(!image.naturalWidth||!tx||!mx)return;
-   iw=image.naturalWidth;ih=image.naturalHeight;cx=iw*.575;cy=ih*.445;
-   texture.width=mask.width=iw;texture.height=mask.height=ih;
-   mx.clearRect(0,0,iw,ih);
-   // A feathered elliptical annulus preserves the outer space and central sphere.
-   mx.save();mx.translate(cx,cy);mx.rotate(tilt);mx.scale(1,flatten);
-   const g=mx.createRadialGradient(0,0,0,0,0,iw*.78);
-   g.addColorStop(0,'rgba(255,255,255,0)');
-   g.addColorStop(.13,'rgba(255,255,255,0)');
-   g.addColorStop(.23,'rgba(255,255,255,1)');
-   g.addColorStop(.78,'rgba(255,255,255,1)');
-   g.addColorStop(1,'rgba(255,255,255,0)');
-   mx.fillStyle=g;mx.fillRect(-iw,-iw,2*iw,2*iw);mx.restore();
-   mx.globalCompositeOperation='destination-out';
-   const orbX=iw*.581,orbY=ih*.357;
-   const protect=mx.createRadialGradient(orbX,orbY,iw*.061,orbX,orbY,iw*.105);
-   protect.addColorStop(0,'rgba(0,0,0,1)');protect.addColorStop(1,'rgba(0,0,0,0)');
-   mx.fillStyle=protect;mx.fillRect(0,0,iw,ih);
-   mx.globalCompositeOperation='source-over';
-   // Fade the source at image boundaries before rotating it.
-   tx.clearRect(0,0,iw,ih);tx.drawImage(image,0,0,iw,ih);
-   tx.globalCompositeOperation='destination-in';tx.drawImage(mask,0,0);
-   const edge=iw*.025;
-   for(const [x0,y0,x1,y1,x,y,ww,hh] of [[0,0,edge,0,0,0,edge,ih],[iw,0,iw-edge,0,iw-edge,0,edge,ih],[0,0,0,edge,0,0,iw,edge],[0,ih,0,ih-edge,0,ih-edge,iw,edge]]){
-    const fade=tx.createLinearGradient(x0,y0,x1,y1);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,1)');
-    tx.save();tx.beginPath();tx.rect(x,y,ww,hh);tx.clip();tx.fillStyle=fade;tx.fillRect(x,y,ww,hh);tx.restore();
-   }
-   tx.globalCompositeOperation='source-over';ready=true;resize();sync();
+  const tex=document.createElement('canvas'),tc=tex.getContext('2d',{willReadFrequently:true});
+  const tilt=-.275,flat=.39,ct=Math.cos(tilt),st=Math.sin(tilt);
+  let W=0,H=0,cx=0,cy=0,orbX=0,orbY=0,source=null,output=null;
+  let indices=[],localX=[],localY=[],weights=[];
+  let frame=0,last=0,elapsed=0,ready=false;
+  function smooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+  function safeWeight(x,y){
+   const edge=Math.min(x,W-1-x,y,H-1-y);
+   const border=smooth(1,W*.075,edge);
+   const orb=smooth(W*.067,W*.113,Math.hypot(x-orbX,y-orbY));
+   return border*orb;
   }
-  function resize(){
-   w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);
-   const d=Math.min(devicePixelRatio||1,1.25);
-   surface.width=Math.round(w*d);surface.height=Math.round(h*d);
-   ctx.setTransform(d,0,0,d,0,0);
-   if(ready){scale=Math.max(w/iw,h/ih);ox=(w-iw*scale)/2;oy=(h-ih*scale)/2}
+  function prepare(){
+   if(!image.naturalWidth||!tc)return;
+   W=Math.min(960,image.naturalWidth);H=Math.max(1,Math.round(W*image.naturalHeight/image.naturalWidth));
+   cx=W*.575;cy=H*.445;orbX=W*.581;orbY=H*.357;
+   tex.width=surface.width=W;tex.height=surface.height=H;
+   tc.drawImage(image,0,0,W,H);
+   try{source=tc.getImageData(0,0,W,H).data}catch(error){return}
+   output=ctx.createImageData(W,H);
+   const ii=[],lx=[],ly=[],ww=[];
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const dx=x-cx,dy=y-cy;
+    const u=dx*ct+dy*st,v=(-dx*st+dy*ct)/flat;
+    const r=Math.hypot(u,v)/W;
+    const a=safeWeight(x,y)*smooth(.09,.18,r)*(1-smooth(.52,.75,r));
+    if(a>.004){ii.push((y*W+x)*4);lx.push(u);ly.push(v);ww.push(a)}
+   }
+   indices=Uint32Array.from(ii);localX=Float32Array.from(lx);localY=Float32Array.from(ly);weights=Float32Array.from(ww);
+   ready=true;sync();
   }
   function paint(angle){
-   ctx.clearRect(0,0,w,h);
-   ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
-   // Rotate in the inclined disk plane, not in screen space.
-   ctx.translate(cx,cy);ctx.rotate(tilt);ctx.scale(1,flatten);
-   ctx.rotate(angle);ctx.scale(1,1/flatten);ctx.rotate(-tilt);ctx.translate(-cx,-cy);
-   ctx.drawImage(texture,0,0);ctx.restore();
-   // Preserve the stationary sphere and soften the transition to untouched artwork.
-   ctx.globalCompositeOperation='destination-in';
-   ctx.drawImage(mask,ox,oy,iw*scale,ih*scale);
-   ctx.globalCompositeOperation='source-over';
+   const out=output.data,ca=Math.cos(angle),sa=Math.sin(angle);
+   for(let k=0;k<indices.length;k++){
+    const i=indices[k],u=localX[k],v=localY[k];
+    const a=u*ca+v*sa,b=(-u*sa+v*ca)*flat;
+    const x=cx+a*ct-b*st,y=cy+a*st+b*ct;
+    // Reject out-of-bounds samples, fading gradually before the source edge.
+    if(x<0||y<0||x>=W-1||y>=H-1){out[i+3]=0;continue}
+    const alpha=weights[k]*safeWeight(x,y);
+    if(alpha<.004){out[i+3]=0;continue}
+    const xx=Math.floor(x),yy=Math.floor(y),fx=x-xx,fy=y-yy;
+    const p=(yy*W+xx)*4,q=p+4,s=p+W*4,t=s+4;
+    for(let channel=0;channel<3;channel++){
+     const top=source[p+channel]*(1-fx)+source[q+channel]*fx;
+     const bot=source[s+channel]*(1-fx)+source[t+channel]*fx;
+     out[i+channel]=top*(1-fy)+bot*fy;
+    }
+    out[i+3]=Math.round(alpha*255);
+   }
+   ctx.putImageData(output,0,0);
   }
   function draw(t){
    frame=0;if(!ready||reduced.matches||document.hidden)return;
-   if(last){elapsed+=Math.min(.10,(t-last)/1000)}
-   last=t;paint(elapsed*.31);surface.classList.add('orbit-ready');
+   if(!last||t-last>=41){
+    if(last)elapsed+=Math.min(.12,(t-last)/1000);
+    last=t;paint(elapsed*.31);surface.classList.add('orbit-ready');
+   }
    frame=requestAnimationFrame(draw);
   }
   function sync(){
    if(frame)cancelAnimationFrame(frame);frame=0;last=0;
-   if(!ready||reduced.matches||document.hidden){surface.classList.remove('orbit-ready');ctx.clearRect(0,0,w,h);return}
+   if(!ready||reduced.matches||document.hidden){surface.classList.remove('orbit-ready');return}
    frame=requestAnimationFrame(draw);
   }
-  window.addEventListener('resize',resize,{passive:true});
-  document.addEventListener('visibilitychange',sync);
-  reduced.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
   if(image.complete)prepare();else image.addEventListener('load',prepare,{once:true});
  }
 }
