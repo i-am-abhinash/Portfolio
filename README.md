@@ -9,16 +9,16 @@ I am an AI & ML engineering student at Vishnu Institute of Technology. I enjoy s
 * HTML
 * CSS
 * JavaScript
-* Three.js
+* Native Canvas API
 
 ## Features
 * Responsive design
 * Dark futuristic UI
-* Interactive 3D background
+* Lightweight animated orbital background
 * Project showcase
 * Responsive navigation
-* Scroll animations
-* Accessibility support
+* Scroll animations and project category filters
+* Keyboard navigation, focus indicators and reduced-motion support
 
 ## Projects
 * **AcaDesk**: Student Risk Prediction & Analytics System.
@@ -26,7 +26,13 @@ I am an AI & ML engineering student at Vishnu Institute of Technology. I enjoy s
 * **GramAI**: AI Powered Rural Assistance System.
 * **EcoLeauge**: Gamified Environmental Education.
 
+* **ExaPro**: Software project analysis workspace.
+* **JARVIS AI**: Personal desktop assistant and automation.
+* **Smart News Digest**: AI-powered news retrieval and summarization.
+* **Vibe Coding Dashboard**: Team project and progress management.
+
 ## Developer Profiles
+* [Developer Dashboard](https://i-am-abhinash.github.io/Developer-Profile/)
 * [GitHub](https://github.com/i-am-abhinash)
 * [LinkedIn](https://www.linkedin.com/in/gowri-abhinash-modugumudi-a7a1aa2b1/)
 * [Kaggle](https://www.kaggle.com/gowriabhinash)
