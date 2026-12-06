@@ -1,16 +1,8 @@
 /* Sapphire Studio: accessible navigation and project filters. */
 'use strict';
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-const menu=document.querySelector('.mobile-menu-btn');
-const nav=document.querySelector('.rail-links');
-const mobile=window.matchMedia('(max-width:780px)');
-function setMenu(open,restore=false){if(!menu||!nav)return;menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open);if(open)nav.querySelector('a')?.focus();else if(restore)menu.focus()}
-menu?.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
-nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(mobile.matches)setMenu(false)}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true')setMenu(false,true)});
-mobile.addEventListener('change',()=>setMenu(false));
 const links=[...document.querySelectorAll('.rail-link')];
-function active(){let id='home';for(const l of links){const section=document.getElementById(l.hash.slice(1));if(section&&section.getBoundingClientRect().top<=150){if(id==='home'||section.offsetTop>=document.getElementById(id).offsetTop)id=section.id}}links.forEach(l=>{if(l.hash==='#'+id)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
+function active(){let id='home',best=-Infinity;for(const l of links){const section=document.getElementById(l.hash.slice(1));if(!section)continue;const top=section.getBoundingClientRect().top;if(top<=150&&top>best){best=top;id=section.id}}links.forEach(l=>{if(l.hash==='#'+id)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
 window.addEventListener('scroll',active,{passive:true});active();
 const filters=document.querySelectorAll('[data-filter]'),projects=document.querySelectorAll('[data-category]');
 filters.forEach(button=>button.addEventListener('click',()=>{const category=button.dataset.filter;filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;projects.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;if(!card.hidden)count++});const list=document.querySelector('.secondary-projects-grid');if(list)list.hidden=![...list.querySelectorAll('[data-category]')].some(c=>!c.hidden);const status=document.getElementById('project-count');if(status)status.textContent=count+' projects displayed'}));
@@ -39,7 +31,7 @@ if(host){
     }
    }
    const glow=ctx.createRadialGradient(cx,cy,r*.25,cx,cy,r*1.4);
-   glow.addColorStop(0,'rgba(48,80,150,0)');glow.addColorStop(.48,'rgba(48,80,150,'+alpha*.12+')');glow.addColorStop(1,'rgba(48,80,150,0)');
+   glow.addColorStop(0,'rgba(87,116,140,0)');glow.addColorStop(.48,'rgba(87,116,140,'+alpha*.12+')');glow.addColorStop(1,'rgba(87,116,140,0)');
    ctx.fillStyle=glow;ctx.fillRect(cx-r*1.4,cy-r*1.4,r*2.8,r*2.8);
    const edges=[];
    for(let u=0;u<nu;u++)for(let v=0;v<nv;v++){
@@ -51,7 +43,7 @@ if(host){
    for(const [a,b,z,highlight] of edges){
     const depth=Math.max(0,Math.min(1,(z/r+1)/2));
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
-    ctx.strokeStyle='rgba('+(highlight?'144,187,255':'89,130,211')+','+(alpha*(highlight?.14+depth*.45:.035+depth*.14))+')';
+    ctx.strokeStyle='rgba('+(highlight?'174,201,220':'113,146,171')+','+(alpha*(highlight?.14+depth*.45:.035+depth*.14))+')';
     ctx.lineWidth=highlight?1.35:.7;ctx.stroke();
    }
   }
@@ -68,7 +60,7 @@ if(host){
    }else{
     torus(w*.82,h*.87+shift*30,s*.34,t*.7,1.5,.55,-.55);
    }
-   for(const p of stars.slice(0,w<780?36:86)){ctx.beginPath();ctx.arc(p.x*w+px*p.z*12,p.y*h+py*p.z*12,.4+p.z*.85,0,TAU);ctx.fillStyle='rgba(180,200,237,'+(.09+p.z*.15)+')';ctx.fill()}
+   for(const p of stars.slice(0,w<780?36:86)){ctx.beginPath();ctx.arc(p.x*w+px*p.z*12,p.y*h+py*p.z*12,.4+p.z*.85,0,TAU);ctx.fillStyle='rgba(185,207,223,'+(.09+p.z*.15)+')';ctx.fill()}
   }
   function resize(){w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);render(reduced.matches?0:performance.now())}
   function draw(t){frame=0;if(document.hidden||reduced.matches)return;if(t-last>=40){last=t;render(t)}frame=requestAnimationFrame(draw)}
