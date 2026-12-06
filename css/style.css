@@ -142,3 +142,18 @@ html,body{background:#000!important;background-image:none!important}
 .rail-tooltip{background:#081722;border-color:#a9e7ff66}
 @media(max-width:780px){#canvas-container{opacity:.70}.rail.glass-panel{background:rgba(8,18,24,.95)}}
 @supports not (backdrop-filter:blur(1px)){.glass-panel,.about-text,.fact,.rail.glass-panel{background:#0a1a26ed}}
+
+/* Original reference texture mode: the image itself supplies the lighting and depth. */
+#canvas-container.reference-ready{opacity:1}
+html,body{background:#000!important;background-image:none!important}
+body:has(#canvas-container.reference-ready) .glass-panel,
+body:has(#canvas-container.reference-ready) .about-text,
+body:has(#canvas-container.reference-ready) .fact{
+ background:linear-gradient(140deg,rgba(7,18,31,.66),rgba(2,9,17,.56));
+ border-color:rgba(157,222,255,.30);
+ backdrop-filter:blur(12px) saturate(135%);
+ -webkit-backdrop-filter:blur(12px) saturate(135%);
+}
+body:has(#canvas-container.reference-ready) .rail.glass-panel{
+ background:linear-gradient(165deg,rgba(9,34,51,.77),rgba(1,6,12,.82));
+}
