@@ -157,9 +157,10 @@ html,body{background:#000!important;background-image:none!important}
 @media(prefers-reduced-motion:reduce){#canvas-container .cosmic-sparks{display:none}}
 @supports not (backdrop-filter:blur(1px)){.glass-panel,.about-text,.fact,.rail.glass-panel{background:rgba(5,17,30,.92)}}
 
-/* Dim the entire original scene, retaining original hues and black background. */
-#canvas-container .cosmic-image,#canvas-container .cosmic-sparks{filter:brightness(.64);opacity:1}
+
+/* One dimmer for every background layer, including any static fallback. */
+#canvas-container{background:#000!important;opacity:.48!important}
+#canvas-container .cosmic-image,#canvas-container .cosmic-sparks{filter:none;opacity:1}
 #canvas-container .cosmic-sparks{visibility:hidden}
 #canvas-container .cosmic-sparks.orbit-ready{visibility:visible}
-#canvas-container{background:#000!important}
 @media(prefers-reduced-motion:reduce){#canvas-container .cosmic-sparks{display:none!important}}
