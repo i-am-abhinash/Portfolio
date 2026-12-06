@@ -1382,3 +1382,104 @@ section[id]{scroll-margin-top:90px}.section-spacing{padding:clamp(3rem,6vw,5rem)
 @media(max-width:768px){.content-wrapper{padding:0 1.15rem}.hero-name{font-size:clamp(2rem,7vw,3.5rem)}.hero-layout{margin-top:0}.hud-container{max-width:100%}.timeline{padding-left:1rem}.timeline-item::before{left:-1.4rem}.section-spacing{padding:3rem 0}.creative-grid{gap:.75rem}.mobile-nav .mobile-link{font-size:1.2rem}}
 @media(max-width:420px){.hud-container{grid-template-columns:1fr}.hud-image-wrapper{aspect-ratio:5/4}.hud-stats-list{grid-template-columns:1fr 1fr}.hud-stat:last-child{grid-column:1/-1}.creative-grid{grid-template-columns:1fr 1fr}.creative-card{padding:1rem!important}.hero-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js-reveal .reveal:not(.visible){opacity:1;transform:none}}
+
+
+/* Liquid sapphire glass — shared material and uncropped portrait */
+:root {
+  --bg-dark:#050a13;
+  --text-primary:#f1f7ff;
+  --text-secondary:#aebfd5;
+  --accent:#80d8ff;
+  --accent-2:#568dff;
+  --border-color:rgba(164,207,255,.19);
+  --surface-glass:linear-gradient(145deg,rgba(157,202,255,.115),rgba(71,111,163,.045) 48%,rgba(8,19,36,.19));
+  --glass-shadow:inset 0 1px 0 rgba(230,245,255,.18),inset 0 -1px 0 rgba(130,184,255,.045),0 12px 38px rgba(0,4,14,.23);
+}
+body {
+  background:radial-gradient(ellipse at 79% 12%,rgba(24,68,141,.35),transparent 47%),
+    radial-gradient(ellipse at 13% 68%,rgba(18,54,110,.30),transparent 44%),
+    radial-gradient(ellipse at 90% 92%,rgba(16,73,116,.20),transparent 42%),#050a13;
+  background-attachment:fixed;
+}
+.glass-panel,.hud-container,.data-row,.glass-frame {
+  background:var(--surface-glass);
+  border:1px solid var(--border-color);
+  border-radius:20px;
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(155%);
+  backdrop-filter:blur(14px) saturate(155%);
+}
+.tilt-card:hover,.profile-card:hover {
+  border-color:rgba(128,216,255,.44);
+  box-shadow:inset 0 1px 0 rgba(230,245,255,.25),0 12px 38px rgba(0,4,14,.28),0 0 22px rgba(68,138,255,.08);
+}
+.site-header,.site-footer {
+  background:rgba(8,16,30,.48);
+  -webkit-backdrop-filter:blur(20px) saturate(155%);
+  backdrop-filter:blur(20px) saturate(155%);
+}
+.mobile-nav {background:rgba(5,10,19,.94)}
+.hud-container {
+  grid-template-columns:minmax(0,1fr);
+  max-width:420px;
+  padding:14px;
+  gap:16px;
+  clip-path:none;
+}
+.hud-image-wrapper {
+  width:100%;max-width:none;min-width:0;
+  aspect-ratio:auto;
+  display:grid;place-items:center;
+  background:rgba(6,13,25,.24);
+  border-radius:14px;
+  border:1px solid rgba(166,211,255,.15);
+  overflow:hidden;
+}
+.hud-profile-img {
+  display:block;
+  width:100%;height:auto;max-height:400px;
+  object-fit:contain;object-position:center;
+  aspect-ratio:auto;
+}
+.hud-stats-list {gap:.9rem;padding:.3rem .4rem .6rem}
+.btn,.project-filters button,.project-card .card-link {
+  border-radius:12px;
+  border:1px solid rgba(157,205,255,.23);
+  background:linear-gradient(150deg,rgba(155,207,255,.14),rgba(41,75,122,.10));
+  color:var(--text-primary);
+  box-shadow:inset 0 1px 0 rgba(227,243,255,.15),0 5px 16px rgba(0,5,15,.18);
+  -webkit-backdrop-filter:blur(12px) saturate(155%);
+  backdrop-filter:blur(12px) saturate(155%);
+}
+.btn-primary,.project-filters button[aria-pressed=true] {
+  background:linear-gradient(145deg,rgba(84,164,255,.38),rgba(38,92,187,.23));
+  border-color:rgba(143,207,255,.48);
+  color:#f0f8ff;
+}
+.btn:hover,.project-filters button:hover,.project-card .card-link:hover {
+  background:linear-gradient(145deg,rgba(117,186,255,.25),rgba(51,96,164,.17));
+  border-color:rgba(128,216,255,.55);
+  color:#eff8ff;
+}
+.role-tag,.chip,.tech-tags li {
+  background:linear-gradient(145deg,rgba(147,193,255,.095),rgba(42,72,117,.055));
+  border-color:rgba(147,193,255,.16);
+  color:var(--text-secondary);
+}
+.role-tag {color:var(--accent)}
+.chip:hover {background:rgba(80,143,225,.15);border-color:rgba(128,216,255,.35)}
+.cert-item:hover {background:rgba(102,166,255,.075)}
+.featured-project {border-color:rgba(128,216,255,.30)}
+@media(max-width:900px){
+  .hud-container{max-width:560px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+  .hud-profile-img{max-height:360px}
+}
+@media(max-width:520px){
+  .hud-container{grid-template-columns:1fr;max-width:100%}
+  .hud-profile-img{max-height:380px}
+  .hud-stats-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hud-stat:last-child{grid-column:1/-1}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .glass-panel,.hud-container,.data-row,.glass-frame{background:#111d30}
+}
