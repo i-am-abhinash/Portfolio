@@ -1,37 +1,19 @@
-/* Portfolio: progressive enhancement, accessible navigation and efficient ambient canvas. */
+/* Sapphire Studio: accessible navigation and project filters. */
 'use strict';
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-const menu = document.querySelector('.mobile-menu-btn');
-const nav = document.querySelector('.mobile-nav');
-function setMenu(open, restore=false) {
-  if(!menu || !nav) return;
-  menu.setAttribute('aria-expanded', String(open));
-  nav.classList.toggle('is-open',open);
-  nav.inert = !open;
-  if(open) nav.querySelector('a')?.focus();
-  else if(restore) menu.focus();
-}
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const menu=document.querySelector('.mobile-menu-btn');
+const nav=document.querySelector('.rail-links');
+const mobile=window.matchMedia('(max-width:780px)');
+function setMenu(open,restore=false){if(!menu||!nav)return;menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open);if(open)nav.querySelector('a')?.focus();else if(restore)menu.focus()}
 menu?.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
-nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false,true)));
-document.addEventListener('keydown',e=>{if(e.key==='Escape' && menu?.getAttribute('aria-expanded')==='true')setMenu(false,true)});
-window.matchMedia('(min-width:769px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
-const reveal = document.querySelectorAll('.reveal');
-if(!reduced.matches && 'IntersectionObserver' in window){
-  document.documentElement.classList.add('js-reveal');
-  const observer = new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:0.04});
-  reveal.forEach(el=>observer.observe(el));
-}
-const filters = document.querySelectorAll('[data-filter]');
-const projects = document.querySelectorAll('[data-category]');
-filters.forEach(button=>button.addEventListener('click',()=>{
-  const category=button.dataset.filter;
-  filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  let count=0;
-  projects.forEach(card=>{card.hidden=category!=='all' && card.dataset.category!==category;if(!card.hidden)count++});
-  const list=document.querySelector('.secondary-projects-grid');
-  if(list)list.hidden=!Array.from(list.querySelectorAll('[data-category]')).some(c=>!c.hidden);
-  const status=document.getElementById('project-count');if(status)status.textContent=count+' projects displayed';
-}));
+nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{if(mobile.matches)setMenu(false)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true')setMenu(false,true)});
+mobile.addEventListener('change',()=>setMenu(false));
+const links=[...document.querySelectorAll('.rail-link')];
+function active(){let id='home';for(const l of links){const section=document.getElementById(l.hash.slice(1));if(section&&section.getBoundingClientRect().top<=150){if(id==='home'||section.offsetTop>=document.getElementById(id).offsetTop)id=section.id}}links.forEach(l=>{if(l.hash==='#'+id)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
+window.addEventListener('scroll',active,{passive:true});active();
+const filters=document.querySelectorAll('[data-filter]'),projects=document.querySelectorAll('[data-category]');
+filters.forEach(button=>button.addEventListener('click',()=>{const category=button.dataset.filter;filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;projects.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;if(!card.hidden)count++});const list=document.querySelector('.secondary-projects-grid');if(list)list.hidden=![...list.querySelectorAll('[data-category]')].some(c=>!c.hidden);const status=document.getElementById('project-count');if(status)status.textContent=count+' projects displayed'}));
 /* Draw subtle elliptical rings and a small particle field, avoiding WebGL and pairwise calculations. */
 const host=document.getElementById('canvas-container');
 if(host && !reduced.matches){
