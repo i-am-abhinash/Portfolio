@@ -18,6 +18,7 @@ if(host){
   const ct=Math.cos(tilt),st=Math.sin(tilt);
   let w=1,h=1,frame=0,last=-100,px=0,py=0,tx=0,ty=0,scene=null;
   // Deterministic particles keep the same distribution between frames.
+  const reference=new Image();
   let seed=7919;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
   const streams=Array.from({length:105},(_,i)=>({
@@ -119,9 +120,38 @@ if(host){
    for(const s of streams)trail(s,cx,cy,R,t,true);
    particles(cx,cy,R,t,true);
   }
+  // Use the original reference unchanged as the texture when present.
+  function renderReference(t){
+   const still=reduced.matches;
+   const iw=reference.naturalWidth,ih=reference.naturalHeight;
+   const scale=Math.max(w/iw,h/ih)*(still?1:1.035);
+   const dw=iw*scale,dh=ih*scale;
+   const x=(w-dw)*.5+(still?0:px*Math.min(14,(dw-w)*.6));
+   const y=(h-dh)*.5+(still?0:py*Math.min(12,(dh-h)*.6));
+   ctx.drawImage(reference,x,y,dw,dh);
+   if(still)return;
+   // Sparse moving glints track the reference's inclined orbital disk.
+   ctx.save();ctx.globalCompositeOperation='screen';
+   const cx=x+dw*.565,cy=y+dh*.45;
+   for(let i=0;i<58;i++){
+    const p=dust[i],a=p.a+t*p.speed/(p.r+.45);
+    const r=dw*(i<24?.16+p.r*.09:.34+p.r*.11);
+    const xx=r*Math.cos(a),yy=r*Math.sin(a)*.35;
+    const sx=cx+xx*Math.cos(-.28)-yy*Math.sin(-.28);
+    const sy=cy+xx*Math.sin(-.28)+yy*Math.cos(-.28);
+    const twinkle=.15+.22*(.5+.5*Math.sin(p.phase+t*.0012));
+    const size=Math.max(.6,Math.min(2.4,p.size*scale));
+    ctx.fillStyle='rgba(85,215,255,'+(twinkle*.26)+')';
+    ctx.beginPath();ctx.arc(sx,sy,size*3,0,TAU);ctx.fill();
+    ctx.fillStyle='rgba(195,245,255,'+twinkle+')';
+    ctx.beginPath();ctx.arc(sx,sy,size,0,TAU);ctx.fill();
+   }
+   ctx.restore();
+  }
   function render(t){
    ctx.clearRect(0,0,w,h);
    px+=(tx-px)*.045;py+=(ty-py)*.045;
+   if(reference.complete&&reference.naturalWidth>0){renderReference(t);return}
    const scroll=reduced.matches?0:window.scrollY;
    const sway=Math.sin(scroll*.00065);
    const R=Math.max(w*.66,h*.81);
@@ -140,6 +170,8 @@ if(host){
   window.addEventListener('pointermove',e=>{tx=e.clientX/w-.5;ty=e.clientY/h-.5},{passive:true});
   window.addEventListener('resize',resize,{passive:true});
   document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+  reference.addEventListener('load',()=>{host.classList.add('reference-ready');render(reduced.matches?0:performance.now())});
+  reference.src=new URL('assets/cosmic-reference.webp',document.baseURI).href;
   resize();sync();
  }
 }
