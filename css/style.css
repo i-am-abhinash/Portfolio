@@ -33,3 +33,16 @@ h1,h2,h3,h4{font-family:Sora,system-ui,sans-serif;font-weight:600}
 .portrait-frame{background:#050a1544}.portrait-frame img{object-fit:contain;width:100%;height:auto;max-height:410px}
 @media(max-width:780px){.rail.glass-panel{background:linear-gradient(150deg,#131e30ee,#080f1ded)}.hero h1{font-size:clamp(31px,7.5vw,49px)}.portrait-frame img{max-height:380px}}
 @supports not (backdrop-filter:blur(1px)){.glass-panel,.about-text,.fact{background:#131e30}}
+
+/* Obsidian Orbit: near-black neutral background, full-viewport 3D scene. */
+:root{--bg:#101014;--glass:linear-gradient(145deg,rgba(212,223,245,.095),rgba(112,125,151,.035) 45%,rgba(17,18,24,.16));--line:rgba(183,199,226,.17);--shadow:inset 0 1px 0 rgba(235,242,255,.15),0 15px 40px rgba(0,0,0,.25)}
+body{background:radial-gradient(ellipse at 10% 10%,#1c1d23 0,transparent 54%),radial-gradient(ellipse at 90% 85%,#1b1b21 0,transparent 55%),linear-gradient(135deg,#111115,#0c0c10 60%,#15151a);background-attachment:fixed}
+#canvas-container{position:fixed;inset:0;width:100%;height:100%;z-index:0;overflow:hidden;pointer-events:none}
+#canvas-container canvas{display:block;width:100%;height:100%}
+.shell{position:relative;z-index:1}
+.glass-panel,.about-text,.fact{background:var(--glass);backdrop-filter:blur(9px) saturate(135%);-webkit-backdrop-filter:blur(9px) saturate(135%);border-color:var(--line)}
+.rail.glass-panel{background:linear-gradient(165deg,rgba(27,28,34,.52),rgba(12,12,16,.58));border-color:rgba(200,210,230,.13);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%)}
+.featured-project{background:linear-gradient(145deg,rgba(154,177,215,.11),rgba(17,18,24,.16));border-color:rgba(154,177,215,.27)}
+.portrait-frame{background:rgba(10,10,13,.22)}
+@media(max-width:780px){.rail.glass-panel{background:rgba(19,20,25,.91)}}
+@supports not (backdrop-filter:blur(1px)){.glass-panel,.about-text,.fact{background:rgba(25,26,31,.88)}}
