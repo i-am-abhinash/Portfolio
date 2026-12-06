@@ -6,65 +6,54 @@ function active(){let id='home',best=-Infinity;for(const l of links){const secti
 window.addEventListener('scroll',active,{passive:true});active();
 const filters=document.querySelectorAll('[data-filter]'),projects=document.querySelectorAll('[data-category]');
 filters.forEach(button=>button.addEventListener('click',()=>{const category=button.dataset.filter;filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;projects.forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category;if(!card.hidden)count++});const list=document.querySelector('.secondary-projects-grid');if(list)list.hidden=![...list.querySelectorAll('[data-category]')].some(c=>!c.hidden);const status=document.getElementById('project-count');if(status)status.textContent=count+' projects displayed'}));
-/* Preserve the original photographic geometry. Move only fine energy detail along the disk. */
+/* One opaque photographic frame, with circulating light rather than a warped duplicate. */
 const image=document.querySelector('.cosmic-image');
 const surface=document.querySelector('.cosmic-sparks');
 if(image&&surface){
- const ctx=surface.getContext('2d',{alpha:true});
+ const ctx=surface.getContext('2d',{alpha:false});
  if(ctx){
-  const tex=document.createElement('canvas'),tc=tex.getContext('2d',{willReadFrequently:true});
-  let W=0,H=0,cx=0,cy=0,orbX=0,orbY=0,source,detail,out;
-  let ids,us,vs,weights,velocities,frame=0,last=0,elapsed=0,ready=false;
-  const tilt=-.275,flat=.39,ct=Math.cos(tilt),st=Math.sin(tilt);
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function smooth(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
-  function weight(x,y){
-   const border=smooth(1,W*.045,Math.min(x,W-1-x,y,H-1-y));
-   const orb=smooth(W*.077,W*.123,Math.hypot(x-orbX,y-orbY));
-   return border*orb;
+  const N=2048,TAU=Math.PI*2,lookup=new Float32Array(N);
+  for(let i=0;i<N;i++){
+   const a=i*TAU/N;
+   lookup[i]=.76+.30*Math.cos(a)+.17*Math.cos(3*a+.6)+.09*Math.cos(7*a-.9);
   }
+  let source,output,ids,phase,strength,bands,ready=false,frame=0,last=0,elapsed=0;
+  function smooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
   function prepare(){
-   if(!image.naturalWidth||!tc)return;
-   W=Math.min(1152,image.naturalWidth);H=Math.round(W*image.naturalHeight/image.naturalWidth);
-   cx=W*.575;cy=H*.445;orbX=W*.581;orbY=H*.357;
-   tex.width=surface.width=W;tex.height=surface.height=H;
-   tc.drawImage(image,0,0,W,H);
-   try{source=tc.getImageData(0,0,W,H).data}catch(e){return}
-   // Local low-pass lighting stays in place; high-frequency energy is advected.
-   tc.clearRect(0,0,W,H);tc.filter='blur(7px)';tc.drawImage(image,0,0,W,H);tc.filter='none';
-   const low=tc.getImageData(0,0,W,H).data;
-   detail=new Int16Array(W*H*4);
-   for(let i=0;i<detail.length;i+=4)for(let k=0;k<3;k++)detail[i+k]=source[i+k]-low[i+k];
-   out=ctx.createImageData(W,H);
-   const ii=[],uu=[],vv=[],ww=[],ss=[];
+   if(!image.naturalWidth)return;
+   const W=Math.min(1536,image.naturalWidth),H=Math.round(W*image.naturalHeight/image.naturalWidth);
+   surface.width=W;surface.height=H;
+   ctx.drawImage(image,0,0,W,H);
+   try{source=ctx.getImageData(0,0,W,H);output=ctx.createImageData(W,H)}catch(e){return}
+   output.data.set(source.data);
+   const ii=[],pp=[],ss=[],bb=[];
+   const ct=Math.cos(-.275),st=Math.sin(-.275),cx=W*.575,cy=H*.445;
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const dx=x-cx,dy=y-cy,u=dx*ct+dy*st,v=(-dx*st+dy*ct)/flat,r=Math.hypot(u,v)/W;
-    const a=weight(x,y)*smooth(.095,.16,r)*(1-smooth(.53,.74,r));
-    if(a>.004){ii.push((y*W+x)*4);uu.push(u);vv.push(v);ww.push(a);ss.push(.34+.07/(r+.25));}
+    const i=(y*W+x)*4,r=source.data[i],g=source.data[i+1],b=source.data[i+2];
+    const dx=x-cx,dy=y-cy,u=dx*ct+dy*st,v=(-dx*st+dy*ct)/.39;
+    const radius=Math.hypot(u,v)/W;
+    const orb=smooth(W*.07,W*.12,Math.hypot(x-W*.581,y-H*.357));
+    const disk=smooth(.065,.14,radius)*(1-smooth(.61,.81,radius));
+    const blue=smooth(12,48,b-r)*smooth(14,80,g);
+    const edge=smooth(0,W*.035,Math.min(x,y,W-1-x,H-1-y));
+    const a=orb*disk*blue*edge;
+    if(a<.025)continue;
+    const band=radius<.24?0:radius<.42?1:2;
+    const theta=Math.atan2(v,u)+TAU;
+    ii.push(i);pp.push(Math.round(theta*N/TAU+radius*2600)&(N-1));ss.push(a);bb.push(band);
    }
-   ids=Uint32Array.from(ii);us=Float32Array.from(uu);vs=Float32Array.from(vv);weights=Float32Array.from(ww);velocities=Float32Array.from(ss);
+   ids=Uint32Array.from(ii);phase=Uint16Array.from(pp);strength=Float32Array.from(ss);bands=Uint8Array.from(bb);
    ready=true;sync();
   }
-  function paint(time){
-   const data=out.data;
-   // Full-turn orbital flow without ever copying the sphere or shifting the photograph.
+  function paint(t){
+   const dst=output.data,src=source.data;
+   const shifts=[Math.floor(t*190),Math.floor(t*138),Math.floor(t*98)];
    for(let k=0;k<ids.length;k++){
-    const i=ids[k],a=time*velocities[k],ca=Math.cos(a),sa=Math.sin(a),u=us[k],v=vs[k];
-    const x0=u*ca+v*sa,y0=(-u*sa+v*ca)*flat;
-    const x=cx+x0*ct-y0*st,y=cy+x0*st+y0*ct;
-    if(x<0||y<0||x>=W-1||y>=H-1){data[i+3]=0;continue}
-    const blend=weights[k]*weight(x,y);
-    if(blend<.004){data[i+3]=0;continue}
-    const xx=Math.floor(x),yy=Math.floor(y),fx=x-xx,fy=y-yy,p=(yy*W+xx)*4,q=p+4,s=p+W*4,t=s+4;
-    // Replace stationary detail with moving detail, not a second image.
-    for(let z=0;z<3;z++){
-     const top=detail[p+z]*(1-fx)+detail[q+z]*fx,bot=detail[s+z]*(1-fx)+detail[t+z]*fx;
-     const moving=top*(1-fy)+bot*fy;
-     data[i+z]=clamp(source[i+z]+(moving-detail[i+z])*.95,0,255);
-    }
-    data[i+3]=Math.round(blend*255);
+    const i=ids[k],a=strength[k],v=lookup[(phase[k]-shifts[bands[k]])&(N-1)];
+    const factor=1+a*(v-.85)*.86;
+    dst[i]=src[i]*factor;dst[i+1]=src[i+1]*factor;dst[i+2]=src[i+2]*factor;
    }
-   ctx.putImageData(out,0,0);
+   ctx.putImageData(output,0,0);
   }
   function draw(t){
    frame=0;if(!ready||reduced.matches||document.hidden)return;
