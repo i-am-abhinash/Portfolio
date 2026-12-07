@@ -1,5 +1,13 @@
 # Developer Portfolio
 
+<p align="center">
+  <img src="./docs/readme-hero.svg" width="100%" alt="Developer Portfolio — AI/ML engineering &amp; software development" />
+</p>
+
+<p align="center">
+  <a href="#about">About</a> &nbsp;·&nbsp; <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#projects">Projects</a> &nbsp;·&nbsp; <a href="#developer-profiles">Developer Profiles</a>
+</p>
+
 **Modugumudi Gowri Abhinash** | AI/ML engineering and software development
 
 Personal portfolio website of Modugumudi Gowri Abhinash, an AI/ML engineering student and software developer interested in intelligent systems, AI/ML, and software development.
