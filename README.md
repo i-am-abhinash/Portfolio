@@ -1,6 +1,17 @@
-# Modugumudi Gowri Abhinash — Portfolio
+# Developer Portfolio
+
+**Modugumudi Gowri Abhinash** | AI/ML engineering and software development
 
 Personal portfolio website of Modugumudi Gowri Abhinash, an AI/ML engineering student and software developer interested in intelligent systems, AI/ML, and software development.
+
+## Contents
+
+- [About](#about)
+- [Tech Stack](#tech-stack)
+- [Features](#features)
+- [Projects](#projects)
+- [Developer Profiles](#developer-profiles)
+- [Local Development](#local-development)
 
 ## About
 I am an AI & ML engineering student at Vishnu Institute of Technology. I enjoy starting with unconventional ideas, understanding how the underlying technology works, and turning those ideas into working systems.
